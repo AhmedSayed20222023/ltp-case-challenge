@@ -98,7 +98,6 @@ function startAttempt(p) {
     const rosterName = ROSTER[key_(p.sid)];
     if (!rosterName) return { ok: false, msg: 'This ID is not registered for the challenge. Check your ID or contact Dr. Ahmed Sayed.' };
     if (findRow_(sh, COL.sid, p.sid)) return { ok: false, msg: 'This student ID has already been used. Each ID can enter once only.' };
-    if (findRow_(sh, COL.device, p.device)) return { ok: false, msg: 'This phone has already been used for the challenge. Each phone can enter once only.' };
     sh.appendRow([new Date(), rosterName, key_(p.sid), clean_(p.device, 40), STARTED]);
     sh.getRange(sh.getLastRow(), COL.sid).setNumberFormat('@').setValue(key_(p.sid));
     if (!sh.getRange(1, COL.email).getValue()) sh.getRange(1, COL.email).setValue('Email').setFontWeight('bold').setBackground('#1F1A3D').setFontColor('#ffffff');

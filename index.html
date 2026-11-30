@@ -163,7 +163,7 @@ function startView(){
  app.innerHTML=`<section class="start"><div class="fr big">${bi2('Ready to <span class="fi">think?</span>','جاهز تفكّر؟')}</div>
  <p style="color:var(--text)">${bi2('4 cases, 15 questions, 50 points. The highest score after marking wins.','4 حالات، 15 سؤال، 50 درجة. أعلى درجة بعد التصحيح تكسب.')}</p>
  <ul class="rules">
- <li><span class="ic">1</span><span>${bi2('<b>One attempt only.</b> Each ID and phone enters once.','<b>محاولة واحدة.</b> كل ID وكل موبايل مرة واحدة.')}</span></li>
+ <li><span class="ic">1</span><span>${bi2('<b>One attempt only.</b> Each student ID enters once.','<b>محاولة واحدة.</b> كل رقم طالب بيدخل مرة واحدة.')}</span></li>
  <li class="warn"><span class="ic">!</span><span>${bi2('<b>Stay on this page until you send.</b> Leaving closes your attempt as cheating. A slip under 20 seconds (twice max) is only a warning.','<b>خليك في الصفحة لحد ما تبعت.</b> الخروج بيقفل محاولتك كغش. خروج أقل من 20 ثانية (مرتين) تحذير بس.')}</span></li>
  <li><span class="ic">⏱</span><span>${bi2('<b>Each question is timed</b> (1:30 up to 3:00). No going back.','<b>كل سؤال له وقت</b> (من 1:30 لـ 3:00) ومفيش رجوع.')}</span></li>
  <li><span class="ic">✓</span><span>${bi2('<b>Turn off calls and notifications.</b> If the internet drops, stay here and send when it is back.','<b>اقفل المكالمات والإشعارات.</b> لو النت قطع خليك في الصفحة وابعت لما يرجع.')}</span></li>
@@ -302,14 +302,17 @@ function reviewCase(i){
  meter();revTimer();
  window.scrollTo({top:0});
 }
+const another=()=>`<p style="margin-top:22px"><button id="anr" style="all:unset;cursor:pointer;color:var(--pink);font-weight:600;text-decoration:underline;font-size:14px">${bi2('Another student on this phone? Start with a different ID','طالب تاني على نفس الموبايل؟ ابدأ برقم طالب مختلف')}</button></p>`;
+const wireAnother=()=>{const b=document.getElementById('anr');if(b)b.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 function resultView(fresh){
  const n=nAns();
- app.innerHTML=`<section class="lock" style="text-align:center"><div class="cup" style="width:110px;height:110px;font-size:60px">✓</div><h2 class="fr" style="color:var(--ink)">${bi('Answers <span class="fi">sent</span>','وصلتنا إجاباتك')}</h2><p>Thank you, ${esc(st.name)}.</p><p><b>${bi('You answered '+n+' of '+NQ+' questions.','جاوبت '+n+' من '+NQ+' سؤال.')}</b></p><p>${bi('Your real score comes after marking against the model answer. Results will be announced in the group.','الدرجة الحقيقية بعد التصحيح، والنتيجة هتتعلن في الجروب.')}</p></section>`;
- meter();
+ app.innerHTML=`<section class="lock" style="text-align:center"><div class="cup" style="width:110px;height:110px;font-size:60px">✓</div><h2 class="fr" style="color:var(--ink)">${bi('Answers <span class="fi">sent</span>','وصلتنا إجاباتك')}</h2><p>Thank you, ${esc(st.name)}.</p><p><b>${bi('You answered '+n+' of '+NQ+' questions.','جاوبت '+n+' من '+NQ+' سؤال.')}</b></p><p>${bi('Your real score comes after marking against the model answer. Your results will be sent to your email, and announced in the group.','الدرجة الحقيقية بعد التصحيح، والنتيجة هتتبعت على إيميلك وهتتعلن في الجروب.')}</p>${another()}</section>`;
+ wireAnother();meter();
 }
 function lockedView(){
  win.classList.remove('on');
- app.innerHTML=`<section class="lock" role="alert"><div class="x">✕</div><h2 class="fr">${bi('You left the page','خرجت من الصفحة')}</h2><p><b>${bi('Your attempt is closed and recorded as cheating. You cannot return.','محاولتك اتقفلت واتسجّلت غش ومش هترجع.')}</b></p></section>`;
+ app.innerHTML=`<section class="lock" role="alert"><div class="x">✕</div><h2 class="fr">${bi('You left the page','خرجت من الصفحة')}</h2><p><b>${bi('Your attempt is closed and recorded as cheating. You cannot return.','محاولتك اتقفلت واتسجّلت غش ومش هترجع.')}</b></p>${another()}</section>`;
+ wireAnother();
  document.getElementById('msg').textContent=B('Attempt closed.','المحاولة اتقفلت.');
 }
 function report(){
