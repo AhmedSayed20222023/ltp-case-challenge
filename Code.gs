@@ -24,6 +24,20 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+function doPost(e) {
+  // lets the page hosted on GitHub Pages talk to this script (same functions the Apps Script page uses)
+  let out;
+  try {
+    const req = JSON.parse(e.postData.contents);
+    const fns = { getStatus: () => getStatus(), checkId: a => checkId(a), startAttempt: a => startAttempt(a), submitAnswers: a => submitAnswers(a), reportLeft: a => reportLeft(a) };
+    if (!fns[req.fn]) throw new Error('unknown');
+    out = fns[req.fn](req.arg);
+  } catch (err) {
+    out = { ok: false, msg: 'Server error. Try again.' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);

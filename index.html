@@ -127,9 +127,14 @@ const answered=t=>t.trim().length>=3;
 const earned=()=>C.reduce((a,c,i)=>a+c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?c.pts[k]:0),0),0);
 const payload=()=>({sid:st.sid,name:st.name,device,ans:st.ans,points:earned(),away:st.away.join(', ')});
 /* server: Google Apps Script when hosted there; a local stand-in in the preview */
+const ENDPOINT='https://script.google.com/macros/s/AKfycbxLPeEyKvP_yOfTMXQGWZNeYnBvysiEoOSBSGQZrfhOY-Grylzg9ImgvcGD_HUIRym1/exec';
 function api(fn,arg,ok,bad){
  const run=window.google&&google.script&&google.script.run;
- if(!run){setTimeout(()=>ok({ok:true}),300);return}
+ if(!run){
+  if(/^https?:$/.test(location.protocol)){   /* hosted on GitHub Pages: talk to the Apps Script web app */
+   fetch(ENDPOINT,{method:'POST',body:JSON.stringify({fn,arg})}).then(r=>r.json()).then(ok).catch(()=>(bad||(()=>{}))());
+   return}
+  setTimeout(()=>ok({ok:true}),300);return}
  run.withSuccessHandler(ok).withFailureHandler(bad||(()=>{}))[fn](arg);
 }
 const active=()=>st.started&&!st.sent&&!st.left;
