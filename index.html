@@ -86,7 +86,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rules li b{color:var(--ink)}
 .rules .ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--purple)}
 .rules li.warn{border-color:#F6B3C5;background:#FFF3F6}.rules li.warn .ic{background:var(--pink)}
-.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:8;background:#C0392B;color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{display:block}
+.ar2{display:block;direction:rtl;text-align:right;color:var(--muted);font-size:.9em;font-weight:400;margin-top:2px;font-family:Inter,system-ui,sans-serif;font-style:normal}.lock .ar2,.lock.ar2{text-align:center}.big .ar2{font-size:17px;margin-top:6px}.msg,.err,button,.toast{white-space:pre-line}.rules .ar2{color:#6d6690}.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:8;background:#C0392B;color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{display:block}
 .tm{margin-top:12px}.tm .bar{height:10px;border-radius:6px;background:#EDE8F7;overflow:hidden}.tm .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .25s linear}.tm .txt{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)}.tm.low .bar i{background:#C0392B}.tm.low .secs{color:#C0392B}
 .next:disabled{opacity:.6;cursor:wait}
 .lock{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px}
@@ -101,7 +101,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:520px){.num{font-size:66px}.ttl{font-size:24px}.figs.two{grid-template-columns:1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div class="meter" id="meter"><div class="wrap">
- <div class="row"><img id="lg" alt="Let's Think Pathology"><div class="msg" id="msg">Answer to fill the prize meter.</div><div class="score"><span id="sc">0</span><small> / 50 points</small></div></div>
+ <div class="row"><img id="lg" alt="Let's Think Pathology"><div class="msg" id="msg">Answer to fill the bar.
+جاوب عشان يمتلئ الشريط.</div><div class="score" dir="ltr"><span id="sc">0</span><small> / 15</small></div></div>
  <div class="track"><div class="fill" id="fill"></div><div class="trophy" id="tro">★</div></div>
  <div class="steps" id="steps"></div>
 </div></div>
@@ -134,44 +135,50 @@ function api(fn,arg,ok,bad){
 }
 const active=()=>st.started&&!st.sent&&!st.left;
 let last=0;
+const NQ=C.reduce((a,c)=>a+c.q.length,0);
+const nAns=()=>C.reduce((a,c,i)=>a+c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0),0);
+const B=(e,a)=>e+'\n'+a;
+const bi=(e,a)=>`${e}<span class="ar2" dir="rtl">${a}</span>`;
 function meter(){
- const p=earned(),pct=p/TOTAL*100;
- document.getElementById('sc').textContent=p;
+ const n=nAns(),pct=n/NQ*100;
+ document.getElementById('sc').textContent=n;
+ document.querySelector('.score small').textContent=' / '+NQ;
  document.getElementById('fill').style.width=pct+'%';
- document.getElementById('tro').classList.toggle('hot',p===TOTAL);
- const m=document.getElementById('msg');
- if(!st.started)m.textContent='Answer to fill the prize meter.';
- else if(p<last){m.textContent='Oh no, you moved away from the prize! Fill that answer back in.';const mt=document.getElementById('meter');mt.classList.remove('away');void mt.offsetWidth;mt.classList.add('away')}
- else if(p===0)m.textContent='Answer to fill the prize meter.';
- else if(p===TOTAL)m.textContent='Every question answered. Check them, then send!';
- else if(pct>=75)m.textContent='Almost there! '+(TOTAL-p)+' points from the prize.';
- else if(pct>=40)m.textContent='Getting closer to the prize. Keep going!';
- else m.textContent='Good start! '+(TOTAL-p)+' points still to answer.';
- last=p;
+ document.getElementById('tro').classList.toggle('hot',n===NQ);
+ const m=document.getElementById('msg'),left=NQ-n;
+ if(!st.started||n===0)m.textContent=B('Answer to fill the bar.','جاوب عشان يمتلئ الشريط.');
+ else if(n<last){m.textContent=B('Oh no, you moved back! Fill it in again.','رجعت لورا! اكتب الإجابة تاني.');const mt=document.getElementById('meter');mt.classList.remove('away');void mt.offsetWidth;mt.classList.add('away')}
+ else if(n===NQ)m.textContent=B('All answered. Keep going and send!','جاوبت الكل. كمّل وابعت!');
+ else if(pct>=75)m.textContent=B('Almost there! '+left+' left.','قربت! فاضل '+left+'.');
+ else if(pct>=40)m.textContent=B('Going well, keep going!','ماشي كويس، كمّل!');
+ else m.textContent=B('Good start! '+left+' left.','بداية حلوة! فاضل '+left+'.');
+ last=n;
  document.getElementById('steps').innerHTML=C.map((c,i)=>`<span class="${i<st.step?'done':i===st.step?'on':''}"></span>`).join('')+`<span class="${st.step===C.length?'on':''}"></span>`;
 }
 function startView(){
- app.innerHTML=`<section class="start"><div class="fr big">Ready to <span class="fi">think?</span></div>
- <p style="color:var(--text)">4 cases, from easy to hard. 15 questions, 50 points in total. Every question has its own timer: 1:30 in Case 1 up to 3:00 in Case 4. The highest score wins the prize.</p>
+ app.innerHTML=`<section class="start"><div class="fr big">${bi('Ready to <span class="fi">think?</span>','جاهز تفكّر؟')}</div>
+ <p style="color:var(--text)">${bi('4 cases, 15 questions, 50 points. The highest score after marking wins.','4 حالات، 15 سؤال، 50 درجة. أعلى درجة بعد التصحيح تكسب.')}</p>
  <ul class="rules">
- <li><span class="ic">1</span><span><b>One attempt only.</b> Each student ID and each phone can enter once.</span></li>
- <li class="warn"><span class="ic">!</span><span><b>Stay on this page until you send.</b> If you leave it to open another app, tab or search, your attempt closes and is recorded as cheating. You cannot come back. A very short slip (under 20 seconds, up to 2 times) only gives you a warning.</span></li>
- <li><span class="ic">✓</span><span><b>Keep calls and notifications off.</b> The screen stays on by itself while you answer. <b>Internet cut?</b> Stay on the page. Your answers are saved on your phone. Send them when the connection is back.</span></li>
+ <li><span class="ic">1</span><span>${bi('<b>One attempt only.</b> Each ID and phone enters once.','<b>محاولة واحدة.</b> كل ID وكل موبايل مرة واحدة.')}</span></li>
+ <li class="warn"><span class="ic">!</span><span>${bi('<b>Stay on this page until you send.</b> Leaving closes your attempt as cheating. A slip under 20 seconds (twice max) is only a warning.','<b>خليك في الصفحة لحد ما تبعت.</b> الخروج بيقفل محاولتك كغش. خروج أقل من 20 ثانية (مرتين) تحذير بس.')}</span></li>
+ <li><span class="ic">⏱</span><span>${bi('<b>Each question is timed</b> (1:30 up to 3:00). No going back.','<b>كل سؤال له وقت</b> (من 1:30 لـ 3:00) ومفيش رجوع.')}</span></li>
+ <li><span class="ic">✓</span><span>${bi('<b>Turn off calls and notifications.</b> If the internet drops, stay here and send when it is back.','<b>اقفل المكالمات والإشعارات.</b> لو النت قطع خليك في الصفحة وابعت لما يرجع.')}</span></li>
+ <li><span class="ic">★</span><span>${bi('<b>Your score comes after marking</b> against the model answer.','<b>الدرجة بعد التصحيح</b> بالإجابة النموذجية.')}</span></li>
  </ul>
- <label class="lab" for="nm" style="display:block;margin-top:16px">Full name</label><input id="nm" autocomplete="name" value="${esc(st.name)}">
- <label class="lab" for="sd" style="display:block;margin-top:14px">Student ID</label><input id="sd" inputmode="numeric" value="${esc(st.sid)}">
+ <label class="lab" for="nm" style="display:block;margin-top:16px">Full name · الاسم بالكامل</label><input id="nm" dir="auto" autocomplete="name" value="${esc(st.name)}">
+ <label class="lab" for="sd" style="display:block;margin-top:14px">Student ID · رقم الطالب</label><input id="sd" inputmode="numeric" value="${esc(st.sid)}">
  <div class="err" id="er"></div>
- <div class="nav" style="padding:8px 0 30px"><button class="next" id="go">Start the challenge →</button></div></section>`;
- const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go');
+ <div class="nav" style="padding:8px 0 30px"><button class="next" id="go">${B('Start the challenge →','ابدأ التحدي')}</button></div></section>`;
+ const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go'),L=B('Start the challenge →','ابدأ التحدي');
  b.onclick=()=>{
   const name=nm.value.trim(),sid=sd.value.trim();
-  if(!name||!sid){er.textContent='Please write your full name and student ID.';return}
-  if(!navigator.onLine){er.textContent='You need internet to start. Connect and try again.';return}
-  b.disabled=true;b.textContent='Checking your ID…';er.textContent='';
+  if(!name||!sid){er.textContent=B('Write your full name and student ID.','اكتب اسمك ورقم الطالب.');return}
+  if(!navigator.onLine){er.textContent=B('You need internet to start.','محتاج إنترنت عشان تبدأ.');return}
+  b.disabled=true;b.textContent=B('Checking your ID…','بنتأكد…');er.textContent='';
   api('startAttempt',{sid,name,device},r=>{
-   if(!r||!r.ok){b.disabled=false;b.textContent='Start the challenge →';er.textContent=(r&&r.msg)||'Could not start.';return}
+   if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not start.';return}
    st.name=name;st.sid=sid;st.started=true;st.qi=0;st.qEnd=0;save();go(0);keepAwake();
-  },()=>{b.disabled=false;b.textContent='Start the challenge →';er.textContent='Could not reach the server. Check your internet and try again.'});
+  },()=>{b.disabled=false;b.textContent=L;er.textContent=B('Could not reach the server. Check your internet.','مقدرناش نوصل للسيرفر. اتأكد من النت.')});
  };
 }
 function dots(l){return [0,1,2,3].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}
@@ -187,12 +194,12 @@ function caseView(i){
  <div class="head"><span class="fr num">0${i+1}</span><div><div class="fr ttl">Case <span class="fi">Scenario</span></div><div class="lvl">${dots(c.level)} Level ${c.level} · ${esc(c.levelName)}</div></div><div class="tot"><b class="fr">${tot}</b><small>points</small></div></div>
  <div class="figs ${c.img.length>1?'two':''}">${c.img.map(f=>`<div class="fig"><img src="${f.src}" alt="${esc(f.cap)}"><div class="cap">${esc(f.cap)}</div></div>`).join('')}</div>
  <div class="sec story"><div class="lab">The case</div>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
- <div class="sec"><div class="lab">Question ${k+1} of ${c.q.length}</div>
+ <div class="sec"><div class="lab">Question ${k+1} of ${c.q.length} · السؤال ${k+1} من ${c.q.length}</div>
  <div class="q ${answered(st.ans[i][k])?'ok':''}" id="b0"><div class="qt"><span class="qn">${k+1}</span><span class="qx">${esc(c.q[k])}</span><span class="pt">${c.pts[k]} points</span></div>
- <div class="tm" id="tm"><div class="txt"><span>Time for this question</span><span class="secs" id="secs"></span></div><div class="bar"><i id="tb"></i></div></div>
- <textarea id="t0" placeholder="Your answer, and why…" aria-label="Answer ${k+1}"></textarea></div></div>
- <div class="nav"><button class="next ${last&&i===C.length-1?'gold':''}" id="nx">${last?(i===C.length-1?'Finish':'Next case'):'Next question'} →</button></div>
- <p class="note">You cannot come back to a question after you move on. When the time ends, the page moves on by itself.</p>
+ <div class="tm" id="tm"><div class="txt"><span>Time left · الوقت المتبقي</span><span class="secs" id="secs"></span></div><div class="bar"><i id="tb"></i></div></div>
+ <textarea id="t0" dir="auto" placeholder="Your answer and why… · اكتب إجابتك" aria-label="Answer ${k+1}"></textarea></div></div>
+ <div class="nav"><button class="next ${last&&i===C.length-1?'gold':''}" id="nx">${last?(i===C.length-1?B('Finish →','إنهاء'):B('Next case →','الحالة التالية')):B('Next question →','السؤال التالي')}</button></div>
+ <p class="note">No going back. The page moves on when time ends.<span class="ar2" style="text-align:center">مفيش رجوع، والصفحة بتنتقل لما الوقت يخلص.</span></p>
  </section>`;
  const ta=document.getElementById('t0');ta.value=st.ans[i][k];
  ta.addEventListener('input',()=>{st.ans[i][k]=ta.value;document.getElementById('b0').classList.toggle('ok',answered(ta.value));save();meter()});
@@ -208,32 +215,33 @@ function caseView(i){
  draw();tick=setInterval(draw,250);
 }
 function finishView(){
- const per=C.map((c,i)=>c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?c.pts[k]:0),0));
- app.innerHTML=`<section class="finish"><div class="fr big">Ready to <span class="fi">send?</span></div>
- <p style="color:var(--text)">${esc(st.name)} · ID ${esc(st.sid)}. Points of the questions you answered in each case:</p>
- <div class="sum">${C.map((c,i)=>`<div><b>${per[i]}/${c.pts.reduce((a,b)=>a+b,0)}</b>Case ${i+1}</div>`).join('')}</div>
- <p style="color:var(--text)">You can send once only.</p>
+ const per=C.map((c,i)=>c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0));
+ const L=B('Send my answers ★','ابعت إجاباتي');
+ app.innerHTML=`<section class="finish"><div class="fr big">${bi('Ready to <span class="fi">send?</span>','جاهز تبعت؟')}</div>
+ <p style="color:var(--text)">${esc(st.name)} · ID ${esc(st.sid)}.${bi('Questions answered in each case:','عدد الأسئلة اللي جاوبتها في كل حالة:')}</p>
+ <div class="sum">${C.map((c,i)=>`<div><b>${per[i]}/${c.q.length}</b>Case ${i+1}</div>`).join('')}</div>
+ <p style="color:var(--text)">${bi('You can send once only.','تبعت مرة واحدة بس.')}</p>
  <div class="err" id="er"></div>
- <div class="nav" style="padding:12px 0 0"><button class="next gold" id="sb">Send my answers ★</button></div></section>`;
+ <div class="nav" style="padding:12px 0 0"><button class="next gold" id="sb">${L}</button></div></section>`;
  const b=document.getElementById('sb'),er=document.getElementById('er');
  b.onclick=()=>{
-  if(!navigator.onLine){er.textContent='No internet right now. Stay on this page and press send again when you are back online.';return}
-  b.disabled=true;b.textContent='Sending…';er.textContent='';
+  if(!navigator.onLine){er.textContent=B('No internet. Stay here and press send when it is back.','مفيش نت. خليك واضغط إرسال لما يرجع.');return}
+  b.disabled=true;b.textContent=B('Sending…','بنبعت…');er.textContent='';
   api('submitAnswers',payload(),r=>{
-   if(!r||!r.ok){b.disabled=false;b.textContent='Send my answers ★';er.textContent=(r&&r.msg)||'Could not send.';return}
+   if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not send.';return}
    st.sent=true;save();resultView(true);
-  },()=>{b.disabled=false;b.textContent='Send my answers ★';er.textContent='Could not send. Check your internet and press send again.'});
+  },()=>{b.disabled=false;b.textContent=L;er.textContent=B('Could not send. Check your internet and press send again.','مقدرناش نبعت. اتأكد من النت وجرّب تاني.')});
  };
 }
 function resultView(fresh){
- const n=C.reduce((a,c,i)=>a+c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0),0),N=C.reduce((a,c)=>a+c.q.length,0);
- app.innerHTML=`<section class="lock"><div class="cup" style="width:110px;height:110px;font-size:60px">✓</div><h2 class="fr" style="color:var(--ink)">Answers <span class="fi">sent</span></h2><p>Thank you, ${esc(st.name)}.</p><p><b>You answered ${n} of ${N} questions.</b></p><p>Your real score comes after marking. The results and the prize winner will be announced in the group.</p></section>`;
+ const n=nAns();
+ app.innerHTML=`<section class="lock" style="text-align:center"><div class="cup" style="width:110px;height:110px;font-size:60px">✓</div><h2 class="fr" style="color:var(--ink)">${bi('Answers <span class="fi">sent</span>','وصلتنا إجاباتك')}</h2><p>Thank you, ${esc(st.name)}.</p><p><b>${bi('You answered '+n+' of '+NQ+' questions.','جاوبت '+n+' من '+NQ+' سؤال.')}</b></p><p>${bi('Your real score comes after marking against the model answer. Results will be announced in the group.','الدرجة الحقيقية بعد التصحيح، والنتيجة هتتعلن في الجروب.')}</p></section>`;
  meter();
 }
 function lockedView(){
  win.classList.remove('on');
- app.innerHTML=`<section class="lock" role="alert"><div class="x">✕</div><h2 class="fr">You left the page</h2><p><b>Your attempt is closed and has been recorded as cheating.</b></p><p>You left the challenge to open something else. You cannot return to this challenge.</p></section>`;
- document.getElementById('msg').textContent='Attempt closed.';
+ app.innerHTML=`<section class="lock" role="alert"><div class="x">✕</div><h2 class="fr">${bi('You left the page','خرجت من الصفحة')}</h2><p><b>${bi('Your attempt is closed and recorded as cheating. You cannot return.','محاولتك اتقفلت واتسجّلت غش ومش هترجع.')}</b></p></section>`;
+ document.getElementById('msg').textContent=B('Attempt closed.','المحاولة اتقفلت.');
 }
 function report(){
  if(st.leftReported)return;
@@ -250,7 +258,7 @@ function onReturn(){
  if(off){st.away.push(secs+'s offline');save();return}          /* internet was down: allowed */
  if(secs<=GRACE&&st.warns<MAXWARN){
   st.warns++;st.away.push(secs+'s warning '+st.warns);save();
-  toast('Warning: you left the page for '+secs+'s. '+(st.warns<MAXWARN?'Next time may close your attempt.':'The next time closes your attempt.'));
+  toast(st.warns<MAXWARN?B('Warning: you left for '+secs+'s. Next time may close your attempt.','تحذير: خرجت '+secs+' ثانية. المرة الجاية ممكن تتقفل.'):B('Warning: you left for '+secs+'s. Next time closes your attempt.','تحذير: خرجت '+secs+' ثانية. المرة الجاية هتتقفل.'));
   return;
  }
  st.away.push(secs+'s closed');leave();
@@ -273,11 +281,11 @@ function gate(){
  api('getStatus',{},s=>{
   if(!s||!s.state||s.state==='open'){startView();meter();return}
   const off=s.now-Date.now();
-  if(s.state==='closed'){app.innerHTML=`<section class="lock"><div class="x">⏰</div><h2 class="fr" style="color:var(--ink)">The challenge is <span class="fi">closed</span></h2><p>It closed on ${when(s.closesAt)}. Thank you for your interest.</p></section>`;meter();return}
-  app.innerHTML=`<section class="lock"><div class="cup" style="width:110px;height:110px;font-size:56px">⏳</div><h2 class="fr" style="color:var(--ink)">Opens <span class="fi">soon</span></h2><p>The challenge opens on <b>${when(s.opensAt)}</b>.</p><p>Opens in <b id="cd"></b>. Keep this page open, it will start by itself.</p></section>`;meter();
+  if(s.state==='closed'){app.innerHTML=`<section class="lock"><div class="x">⏰</div><h2 class="fr" style="color:var(--ink)">${bi('The challenge is <span class="fi">closed</span>','التحدي اتقفل')}</h2><p>${bi('It closed on '+when(s.closesAt)+'.','اتقفل '+when(s.closesAt)+'.')}</p></section>`;meter();return}
+  app.innerHTML=`<section class="lock"><div class="cup" style="width:110px;height:110px;font-size:56px">⏳</div><h2 class="fr" style="color:var(--ink)">${bi('Opens <span class="fi">soon</span>','هيفتح قريب')}</h2><p>${bi('Opens '+when(s.opensAt)+'. Starts in <b id="cd" dir="ltr"></b>. Keep this page open.','بيفتح '+when(s.opensAt)+'. سيب الصفحة مفتوحة وهتبدأ لوحدها.')}</p></section>`;meter();
   const cd=document.getElementById('cd');
   const iv=setInterval(()=>{const l=Math.ceil((s.opensAt-(Date.now()+off))/1000);if(l<=0){clearInterval(iv);gate();return}cd.textContent=(l>=3600?Math.floor(l/3600)+'h ':'')+mmss(l%3600)},500);
- },()=>{app.innerHTML='<section class="lock"><p>Could not reach the server. Check your internet and reload.</p></section>'});
+ },()=>{app.innerHTML='<section class="lock"><p>'+bi('Could not reach the server. Check your internet and reload.','مقدرناش نوصل للسيرفر. اتأكد من النت وأعد التحميل.')+'</p></section>'});
 }
 if(st.left){lockedView();meter();report()}
 else if(st.sent)resultView(false);
