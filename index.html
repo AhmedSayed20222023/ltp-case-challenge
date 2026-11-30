@@ -86,7 +86,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rules li b{color:var(--ink)}
 .rules .ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--purple)}
 .rules li.warn{border-color:#F6B3C5;background:#FFF3F6}.rules li.warn .ic{background:var(--pink)}
-.ar2{display:block;direction:rtl;text-align:right;color:var(--muted);font-size:.9em;font-weight:400;margin-top:2px;font-family:Inter,system-ui,sans-serif;font-style:normal}.lock .ar2,.lock.ar2{text-align:center}.big .ar2{font-size:17px;margin-top:6px}.msg,.err,button,.toast{white-space:pre-line}.rules .ar2{color:#6d6690}.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:8;background:#C0392B;color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{display:block}
+.ar2{display:block;direction:rtl;text-align:right;color:var(--muted);font-size:.9em;font-weight:400;margin-top:2px;font-family:Inter,system-ui,sans-serif;font-style:normal}.lock .ar2,.lock.ar2{text-align:center}.big .ar2{font-size:17px;margin-top:6px}.msg,.err,button,.toast{white-space:pre-line}.q.done{opacity:.7}.q.done textarea{background:#F1EDF7;color:var(--text)}.q.act{border-color:var(--pink)}.rules .ar2{color:#6d6690}.toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:8;background:#C0392B;color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}.toast.on{display:block}
 .tm{margin-top:12px}.tm .bar{height:10px;border-radius:6px;background:#EDE8F7;overflow:hidden}.tm .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .25s linear}.tm .txt{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)}.tm.low .bar i{background:#C0392B}.tm.low .secs{color:#C0392B}
 .next:disabled{opacity:.6;cursor:wait}
 .lock{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px}
@@ -101,8 +101,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:520px){.num{font-size:66px}.ttl{font-size:24px}.figs.two{grid-template-columns:1fr}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div class="meter" id="meter"><div class="wrap">
- <div class="row"><img id="lg" alt="Let's Think Pathology"><div class="msg" id="msg">Answer to fill the bar.
-جاوب عشان يمتلئ الشريط.</div><div class="score" dir="ltr"><span id="sc">0</span><small> / 15</small></div></div>
+ <div class="row"><img id="lg" alt="Let's Think Pathology"><div class="msg" id="msg">Answer to fill the bar.</div><div class="score" dir="ltr"><span id="sc">0</span><small> / 15</small></div></div>
  <div class="track"><div class="fill" id="fill"></div><div class="trophy" id="tro">★</div></div>
  <div class="steps" id="steps"></div>
 </div></div>
@@ -137,8 +136,8 @@ const active=()=>st.started&&!st.sent&&!st.left;
 let last=0;
 const NQ=C.reduce((a,c)=>a+c.q.length,0);
 const nAns=()=>C.reduce((a,c,i)=>a+c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0),0);
-const B=(e,a)=>e+'\n'+a;
-const bi=(e,a)=>`${e}<span class="ar2" dir="rtl">${a}</span>`;
+const B=(e)=>e, BI=(e,a)=>e+'\n'+a, bi=(e)=>e;
+const bi2=(e,a)=>`${e}<span class="ar2" dir="rtl">${a}</span>`;
 function meter(){
  const n=nAns(),pct=n/NQ*100;
  document.getElementById('sc').textContent=n;
@@ -156,61 +155,67 @@ function meter(){
  document.getElementById('steps').innerHTML=C.map((c,i)=>`<span class="${i<st.step?'done':i===st.step?'on':''}"></span>`).join('')+`<span class="${st.step===C.length?'on':''}"></span>`;
 }
 function startView(){
- app.innerHTML=`<section class="start"><div class="fr big">${bi('Ready to <span class="fi">think?</span>','جاهز تفكّر؟')}</div>
- <p style="color:var(--text)">${bi('4 cases, 15 questions, 50 points. The highest score after marking wins.','4 حالات، 15 سؤال، 50 درجة. أعلى درجة بعد التصحيح تكسب.')}</p>
+ app.innerHTML=`<section class="start"><div class="fr big">${bi2('Ready to <span class="fi">think?</span>','جاهز تفكّر؟')}</div>
+ <p style="color:var(--text)">${bi2('4 cases, 15 questions, 50 points. The highest score after marking wins.','4 حالات، 15 سؤال، 50 درجة. أعلى درجة بعد التصحيح تكسب.')}</p>
  <ul class="rules">
- <li><span class="ic">1</span><span>${bi('<b>One attempt only.</b> Each ID and phone enters once.','<b>محاولة واحدة.</b> كل ID وكل موبايل مرة واحدة.')}</span></li>
- <li class="warn"><span class="ic">!</span><span>${bi('<b>Stay on this page until you send.</b> Leaving closes your attempt as cheating. A slip under 20 seconds (twice max) is only a warning.','<b>خليك في الصفحة لحد ما تبعت.</b> الخروج بيقفل محاولتك كغش. خروج أقل من 20 ثانية (مرتين) تحذير بس.')}</span></li>
- <li><span class="ic">⏱</span><span>${bi('<b>Each question is timed</b> (1:30 up to 3:00). No going back.','<b>كل سؤال له وقت</b> (من 1:30 لـ 3:00) ومفيش رجوع.')}</span></li>
- <li><span class="ic">✓</span><span>${bi('<b>Turn off calls and notifications.</b> If the internet drops, stay here and send when it is back.','<b>اقفل المكالمات والإشعارات.</b> لو النت قطع خليك في الصفحة وابعت لما يرجع.')}</span></li>
- <li><span class="ic">★</span><span>${bi('<b>Your score comes after marking</b> against the model answer.','<b>الدرجة بعد التصحيح</b> بالإجابة النموذجية.')}</span></li>
+ <li><span class="ic">1</span><span>${bi2('<b>One attempt only.</b> Each ID and phone enters once.','<b>محاولة واحدة.</b> كل ID وكل موبايل مرة واحدة.')}</span></li>
+ <li class="warn"><span class="ic">!</span><span>${bi2('<b>Stay on this page until you send.</b> Leaving closes your attempt as cheating. A slip under 20 seconds (twice max) is only a warning.','<b>خليك في الصفحة لحد ما تبعت.</b> الخروج بيقفل محاولتك كغش. خروج أقل من 20 ثانية (مرتين) تحذير بس.')}</span></li>
+ <li><span class="ic">⏱</span><span>${bi2('<b>Each question is timed</b> (1:30 up to 3:00). No going back.','<b>كل سؤال له وقت</b> (من 1:30 لـ 3:00) ومفيش رجوع.')}</span></li>
+ <li><span class="ic">✓</span><span>${bi2('<b>Turn off calls and notifications.</b> If the internet drops, stay here and send when it is back.','<b>اقفل المكالمات والإشعارات.</b> لو النت قطع خليك في الصفحة وابعت لما يرجع.')}</span></li>
+ <li><span class="ic">★</span><span>${bi2('<b>Your score comes after marking</b> against the model answer.','<b>الدرجة بعد التصحيح</b> بالإجابة النموذجية.')}</span></li>
  </ul>
  <label class="lab" for="nm" style="display:block;margin-top:16px">Full name · الاسم بالكامل</label><input id="nm" dir="auto" autocomplete="name" value="${esc(st.name)}">
  <label class="lab" for="sd" style="display:block;margin-top:14px">Student ID · رقم الطالب</label><input id="sd" inputmode="numeric" value="${esc(st.sid)}">
  <div class="err" id="er"></div>
- <div class="nav" style="padding:8px 0 30px"><button class="next" id="go">${B('Start the challenge →','ابدأ التحدي')}</button></div></section>`;
- const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go'),L=B('Start the challenge →','ابدأ التحدي');
+ <div class="nav" style="padding:8px 0 30px"><button class="next" id="go">${BI('Start the challenge →','ابدأ التحدي')}</button></div></section>`;
+ const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go'),L=BI('Start the challenge →','ابدأ التحدي');
  b.onclick=()=>{
   const name=nm.value.trim(),sid=sd.value.trim();
-  if(!name||!sid){er.textContent=B('Write your full name and student ID.','اكتب اسمك ورقم الطالب.');return}
-  if(!navigator.onLine){er.textContent=B('You need internet to start.','محتاج إنترنت عشان تبدأ.');return}
-  b.disabled=true;b.textContent=B('Checking your ID…','بنتأكد…');er.textContent='';
+  if(!name||!sid){er.textContent=BI('Write your full name and student ID.','اكتب اسمك ورقم الطالب.');return}
+  if(!navigator.onLine){er.textContent=BI('You need internet to start.','محتاج إنترنت عشان تبدأ.');return}
+  b.disabled=true;b.textContent=BI('Checking your ID…','بنتأكد…');er.textContent='';
   api('startAttempt',{sid,name,device},r=>{
    if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not start.';return}
    st.name=name;st.sid=sid;st.started=true;st.qi=0;st.qEnd=0;save();go(0);keepAwake();
-  },()=>{b.disabled=false;b.textContent=L;er.textContent=B('Could not reach the server. Check your internet.','مقدرناش نوصل للسيرفر. اتأكد من النت.')});
+  },()=>{b.disabled=false;b.textContent=L;er.textContent=BI('Could not reach the server. Check your internet.','مقدرناش نوصل للسيرفر. اتأكد من النت.')});
  };
 }
 function dots(l){return [0,1,2,3].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}
 const TIMES={1:90,2:120,3:150,4:180};   /* seconds per question, by case level */
 let tick=0;
 function mmss(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function caseView(i){
+function caseView(i,scrollTo){
  clearInterval(tick);
- const c=C[i],tot=c.pts.reduce((a,b)=>a+b,0),k=st.qi,last=k===c.q.length-1,secs=TIMES[c.level]||120;
+ const c=C[i],tot=c.pts.reduce((a,b)=>a+b,0),k=st.qi,secs=TIMES[c.level]||120,lastQ=c.q.length-1;
  if(!st.qEnd){st.qEnd=Date.now()+secs*1000;save()}
  const paras=c.story.split(/(?<=\.)\s+(?=(?:On examination|The child has|There is no|A (?:periapical|panoramic|dental) radiograph|The tooth does|A biopsy|A bone|The tissue))/);
+ const cards=c.q.slice(0,k+1).map((q,j)=>{
+  const act=j===k;
+  return `<div class="q ${answered(st.ans[i][j])?'ok':''} ${act?'act':'done'}" id="q${j}"><div class="qt"><span class="qn">${j+1}</span><span class="qx">${esc(q)}</span><span class="pt">${c.pts[j]} points</span></div>
+  ${act?`<div class="tm" id="tm"><div class="txt"><span>Time left</span><span class="secs" id="secs"></span></div><div class="bar"><i id="tb"></i></div></div>`:''}
+  <textarea id="t${j}" dir="auto" ${act?'':'disabled'} placeholder="Your answer and why…" aria-label="Answer ${j+1}"></textarea>
+  ${act&&j<lastQ?'<button class="next" id="dn" style="width:100%;margin-top:12px">Next question ↓</button>':''}</div>`}).join('');
  app.innerHTML=`<section aria-label="Case ${i+1}">
  <div class="head"><span class="fr num">0${i+1}</span><div><div class="fr ttl">Case <span class="fi">Scenario</span></div><div class="lvl">${dots(c.level)} Level ${c.level} · ${esc(c.levelName)}</div></div><div class="tot"><b class="fr">${tot}</b><small>points</small></div></div>
  <div class="figs ${c.img.length>1?'two':''}">${c.img.map(f=>`<div class="fig"><img src="${f.src}" alt="${esc(f.cap)}"><div class="cap">${esc(f.cap)}</div></div>`).join('')}</div>
  <div class="sec story"><div class="lab">The case</div>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
- <div class="sec"><div class="lab">Question ${k+1} of ${c.q.length} · السؤال ${k+1} من ${c.q.length}</div>
- <div class="q ${answered(st.ans[i][k])?'ok':''}" id="b0"><div class="qt"><span class="qn">${k+1}</span><span class="qx">${esc(c.q[k])}</span><span class="pt">${c.pts[k]} points</span></div>
- <div class="tm" id="tm"><div class="txt"><span>Time left · الوقت المتبقي</span><span class="secs" id="secs"></span></div><div class="bar"><i id="tb"></i></div></div>
- <textarea id="t0" dir="auto" placeholder="Your answer and why… · اكتب إجابتك" aria-label="Answer ${k+1}"></textarea></div></div>
- <div class="nav"><button class="next ${last&&i===C.length-1?'gold':''}" id="nx">${last?(i===C.length-1?B('Finish →','إنهاء'):B('Next case →','الحالة التالية')):B('Next question →','السؤال التالي')}</button></div>
- <p class="note">No going back. The page moves on when time ends.<span class="ar2" style="text-align:center">مفيش رجوع، والصفحة بتنتقل لما الوقت يخلص.</span></p>
+ <div class="sec"><div class="lab">Questions</div>${cards}</div>
+ ${k===lastQ?`<div class="nav"><button class="next ${i===C.length-1?'gold':''}" id="nx">${i===C.length-1?'Finish →':'Next case →'}</button></div>`:''}
+ <p class="note">No going back. The page moves on when time ends.</p>
  </section>`;
- const ta=document.getElementById('t0');ta.value=st.ans[i][k];
- ta.addEventListener('input',()=>{st.ans[i][k]=ta.value;document.getElementById('b0').classList.toggle('ok',answered(ta.value));save();meter()});
- const next=()=>{clearInterval(tick);st.qEnd=0;if(last){st.step=i+1;st.qi=0}else st.qi=k+1;save();go(st.step,true)};
- document.getElementById('nx').onclick=next;
+ const ta=document.getElementById('t'+k);ta.value=st.ans[i][k];
+ c.q.slice(0,k).forEach((_,j)=>{document.getElementById('t'+j).value=st.ans[i][j]});
+ ta.addEventListener('input',()=>{st.ans[i][k]=ta.value;document.getElementById('q'+k).classList.toggle('ok',answered(ta.value));save();meter()});
+ const adv=()=>{clearInterval(tick);st.qEnd=0;if(k<lastQ){st.qi=k+1;save();caseView(i,true)}else{st.step=i+1;st.qi=0;save();go(st.step,true)}};
+ const dn=document.getElementById('dn');if(dn)dn.onclick=adv;
+ const nx=document.getElementById('nx');if(nx)nx.onclick=adv;
+ if(scrollTo){const e=document.getElementById('q'+k);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
  const draw=()=>{
   const left=Math.max(0,Math.ceil((st.qEnd-Date.now())/1000));
   document.getElementById('secs').textContent=mmss(left);
   document.getElementById('tb').style.width=Math.min(100,left/secs*100)+'%';
   document.getElementById('tm').classList.toggle('low',left<=15);
-  if(left<=0)next();
+  if(left<=0)adv();
  };
  draw();tick=setInterval(draw,250);
 }
