@@ -9,6 +9,8 @@ const COL = { started: 1, name: 2, sid: 3, device: 4, status: 5, finished: 6, po
 const OPEN_AT  = new Date('2026-12-01T21:00:00+02:00').getTime();
 const CLOSE_AT = new Date('2026-12-01T22:00:00+02:00').getTime();   // nobody can START after this
 const FINISH_GRACE_MIN = 45;                                       // people who started may still send until CLOSE_AT + this
+/* ====== ROSTER: only these student IDs may register ====== */
+const ROSTER = {}   // paste { "ID": "Name", ... } here (kept out of GitHub for privacy);
 const STARTED = 'Started', SUBMITTED = 'Submitted', LEFT = 'LEFT PAGE (cheating)';
 
 function getStatus() {
@@ -42,7 +44,10 @@ function clean_(v, max) {
   return s;
 }
 
-function key_(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+function key_(v) {
+  // trims, lowercases and turns Arabic-Indic digits into 0-9
+  return String(v == null ? '' : v).trim().toLowerCase().replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
 
 function findRow_(sh, col, value) {
   const n = sh.getLastRow() - 1;
@@ -65,10 +70,12 @@ function startAttempt(p) {
   if (gs.state !== 'open') return { ok: false, msg: gs.state === 'before' ? 'The challenge has not opened yet.' : 'The challenge is closed.' };
   return withLock_(() => {
     const sh = sheet_();
+    const rosterName = ROSTER[key_(p.sid)];
+    if (!rosterName) return { ok: false, msg: 'This ID is not registered for the challenge. Check your ID or contact Dr. Ahmed Sayed.' };
     if (findRow_(sh, COL.sid, p.sid)) return { ok: false, msg: 'This student ID has already been used. Each ID can enter once only.' };
     if (findRow_(sh, COL.device, p.device)) return { ok: false, msg: 'This phone has already been used for the challenge. Each phone can enter once only.' };
-    sh.appendRow([new Date(), clean_(p.name, 120), clean_(p.sid, 40), clean_(p.device, 40), STARTED]);
-    sh.getRange(sh.getLastRow(), COL.sid).setNumberFormat('@').setValue(clean_(p.sid, 40));
+    sh.appendRow([new Date(), rosterName, key_(p.sid), clean_(p.device, 40), STARTED]);
+    sh.getRange(sh.getLastRow(), COL.sid).setNumberFormat('@').setValue(key_(p.sid));
     return { ok: true };
   });
 }
