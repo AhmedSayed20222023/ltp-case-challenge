@@ -64,6 +64,15 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
+function checkId(sid) {
+  // tells the page whether this ID is on the list (the list itself never leaves the server)
+  const gs = getStatus();
+  if (gs.state !== 'open') return { ok: false, msg: gs.state === 'before' ? 'The challenge has not opened yet.' : 'The challenge is closed.' };
+  if (!ROSTER[key_(sid)]) return { ok: false, msg: 'This ID is not registered for the challenge. Check your ID or contact Dr. Ahmed Sayed.' };
+  if (findRow_(sheet_(), COL.sid, sid)) return { ok: false, msg: 'This student ID has already been used. Each ID can enter once only.' };
+  return { ok: true };
+}
+
 function startAttempt(p) {
   if (!p || !p.sid || !p.name || !p.device) return { ok: false, msg: 'Please write your name and student ID.' };
   const gs = getStatus();
