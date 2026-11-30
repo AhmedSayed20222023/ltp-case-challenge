@@ -235,7 +235,7 @@ function caseView(i,scrollTo){
 }
 const RT=()=>Math.max(0,Math.ceil((st.rEnd-Date.now())/1000));
 function revTimer(){
- const tot=st.rTot||60;
+ const tot=st.rTot||120;
  clearInterval(tick);
  const draw=()=>{
   const left=RT(),se=document.getElementById('secs'),tb=document.getElementById('tb'),tm=document.getElementById('tm');
@@ -262,12 +262,12 @@ function autoSend(){
  finishView(true);
 }
 function finishView(auto){
- if(!st.rEnd){st.rTot=Math.max(60,st.saved||0);st.rEnd=Date.now()+st.rTot*1000;save()}
+ if(!st.rEnd){st.rTot=Math.max(120,st.saved||0);st.rEnd=Date.now()+st.rTot*1000;save()}
  const per=C.map((c,i)=>c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0));
  const L=B('Send my answers ★','ابعت إجاباتي');
- const full=(st.saved||0)>=60;
+ const full=(st.saved||0)>=120;
  app.innerHTML=`<section class="finish"><div class="fr big">${bi2('Review <span class="fi">time</span>','وقت المراجعة')}</div>
- <p style="color:var(--text)">${full?bi2('You finished with time to spare, so you get <b>'+mmss(st.rTot)+'</b> to review your answers.','خلصت قبل الوقت، فمعاك <b>'+mmss(st.rTot)+'</b> تراجع إجاباتك.'):bi2('Time ran out, so you get <b>1 minute</b> to review your answers.','الوقت خلص، فمعاك <b>دقيقة واحدة</b> تراجع إجاباتك.')}</p>
+ <p style="color:var(--text)">${full?bi2('You finished with time to spare, so you get <b>'+mmss(st.rTot)+'</b> to review your answers.','خلصت قبل الوقت، فمعاك <b>'+mmss(st.rTot)+'</b> تراجع إجاباتك.'):bi2('Time ran out, so you get <b>2 minutes</b> to review your answers.','الوقت خلص، فمعاك <b>دقيقتين</b> تراجع إجاباتك.')}</p>
  ${revBox()}
  <p style="color:var(--text);margin-top:16px">${esc(st.name)} · ID ${esc(st.sid)}. ${bi2('Pick a case to review it:','اختار حالة عشان تراجعها:')}</p>
  <div class="sum">${C.map((c,i)=>`<button class="rc" data-i="${i}" style="all:unset;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:24px;color:var(--pink)">${per[i]}/${c.q.length}</b>Case ${i+1}</button>`).join('')}</div>
