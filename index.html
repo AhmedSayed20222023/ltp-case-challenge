@@ -165,7 +165,7 @@ function startView(){
  <li><span class="ic">★</span><span>${bi2('<b>Your score comes after marking</b> against the model answer.','<b>الدرجة بعد التصحيح</b> بالإجابة النموذجية.')}</span></li>
  </ul>
  <label class="lab" for="sd" style="display:block;margin-top:16px">Student ID · رقم الطالب</label><input id="sd" inputmode="numeric" autocomplete="off" value="${esc(st.sid)}">
- <div id="nmw" style="display:none"><label class="lab" for="nm" style="display:block;margin-top:14px">Full name · الاسم بالكامل</label><input id="nm" dir="auto" autocomplete="name" value="${esc(st.name)}"></div>
+ <div id="nmw" style="display:none"><label class="lab" for="nm" style="display:block;margin-top:14px">Name on the list · الاسم المسجّل</label><input id="nm" dir="auto" readonly style="background:#F1EDF7;font-weight:600" value="${esc(st.name)}"></div>
  <div class="err" id="er"></div>
  <div class="nav" style="padding:8px 0 30px"><button class="next" id="go" style="display:none">${BI('Start the challenge →','ابدأ التحدي')}</button></div></section>`;
  const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go'),L=BI('Start the challenge →','ابدأ التحدي');
@@ -178,14 +178,14 @@ function startView(){
   const my=++seq;er.style.color='var(--text)';er.textContent=BI('Checking…','بنتأكد…');
   tm=setTimeout(()=>api('checkId',sid,r=>{
    if(my!==seq)return;er.style.color='';
-   if(r&&r.ok){er.textContent='';okId=sid;nmw.style.display='block';b.style.display='';nm.focus()}
+   if(r&&r.ok){er.textContent='';okId=sid;nm.value=r.name||'';nmw.style.display='block';b.style.display=''}
    else er.textContent=(r&&r.msg)||'Could not check this ID.';
   },()=>{if(my===seq){er.style.color='';er.textContent=BI('Could not reach the server. Check your internet.','مقدرناش نوصل للسيرفر. اتأكد من النت.')}}),400);
  };
  sd.addEventListener('input',chk);if(sd.value)chk();
  b.onclick=()=>{
   const name=nm.value.trim(),sid=okId||norm(sd.value);
-  if(!name||!sid){er.textContent=BI('Write your full name.','اكتب اسمك بالكامل.');return}
+  if(!name||!sid){er.textContent=BI('Write your student ID.','اكتب رقم الطالب.');return}
   if(!navigator.onLine){er.textContent=BI('You need internet to start.','محتاج إنترنت عشان تبدأ.');return}
   b.disabled=true;b.textContent=BI('Checking your ID…','بنتأكد…');er.textContent='';
   api('startAttempt',{sid,name,device},r=>{

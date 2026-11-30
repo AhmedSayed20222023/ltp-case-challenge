@@ -70,7 +70,7 @@ function checkId(sid) {
   if (gs.state !== 'open') return { ok: false, msg: gs.state === 'before' ? 'The challenge has not opened yet.' : 'The challenge is closed.' };
   if (!ROSTER[key_(sid)]) return { ok: false, msg: 'This ID is not registered for the challenge. Check your ID or contact Dr. Ahmed Sayed.' };
   if (findRow_(sheet_(), COL.sid, sid)) return { ok: false, msg: 'This student ID has already been used. Each ID can enter once only.' };
-  return { ok: true };
+  return { ok: true, name: ROSTER[key_(sid)] };
 }
 
 function startAttempt(p) {
