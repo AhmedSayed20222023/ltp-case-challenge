@@ -170,7 +170,7 @@ function startView(){
  <li><span class="ic">★</span><span>${bi2('<b>Your score comes after marking</b> against the model answer.','<b>الدرجة بعد التصحيح</b> بالإجابة النموذجية.')}</span></li>
  </ul>
  <label class="lab" for="sd" style="display:block;margin-top:16px">Student ID · رقم الطالب</label><input id="sd" inputmode="numeric" autocomplete="off" value="${esc(st.sid)}">
- <div id="nmw" style="display:none"><label class="lab" for="nm" style="display:block;margin-top:14px">Name on the list · الاسم المسجّل</label><input id="nm" dir="auto" readonly style="background:#F1EDF7;font-weight:600" value="${esc(st.name)}"></div>
+ <div id="nmw" style="display:none"><label class="lab" for="nm" style="display:block;margin-top:14px">Name on the list · الاسم المسجّل</label><input id="nm" dir="auto" readonly style="background:#F1EDF7;font-weight:600" value="${esc(st.name)}"><label class="lab" for="em" style="display:block;margin-top:14px">Your email · إيميلك (your results will be sent here · النتيجة هتتبعت عليه)</label><input id="em" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" value="${esc(st.email||'')}"></div>
  <div class="err" id="er"></div>
  <div class="nav" style="padding:8px 0 30px"><button class="next" id="go" style="display:none">${BI('Start the challenge →','ابدأ التحدي')}</button></div></section>`;
  const nm=document.getElementById('nm'),sd=document.getElementById('sd'),er=document.getElementById('er'),b=document.getElementById('go'),L=BI('Start the challenge →','ابدأ التحدي');
@@ -189,13 +189,14 @@ function startView(){
  };
  sd.addEventListener('input',chk);if(sd.value)chk();
  b.onclick=()=>{
-  const name=nm.value.trim(),sid=okId||norm(sd.value);
+  const name=nm.value.trim(),sid=okId||norm(sd.value),email=document.getElementById('em').value.trim();
   if(!name||!sid){er.textContent=BI('Write your student ID.','اكتب رقم الطالب.');return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){er.textContent=BI('Write a valid email. Your results will be sent to it.','اكتب إيميل صحيح. النتيجة هتتبعت عليه.');return}
   if(!navigator.onLine){er.textContent=BI('You need internet to start.','محتاج إنترنت عشان تبدأ.');return}
   b.disabled=true;b.textContent=BI('Checking your ID…','بنتأكد…');er.textContent='';
-  api('startAttempt',{sid,name,device},r=>{
+  api('startAttempt',{sid,name,email,device},r=>{
    if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not start.';return}
-   st.name=name;st.sid=sid;st.started=true;st.qi=0;st.qEnd=0;save();go(0);keepAwake();
+   st.name=name;st.sid=sid;st.email=email;st.started=true;st.qi=0;st.qEnd=0;save();go(0);keepAwake();
   },()=>{b.disabled=false;b.textContent=L;er.textContent=BI('Could not reach the server. Check your internet.','مقدرناش نوصل للسيرفر. اتأكد من النت.')});
  };
 }
