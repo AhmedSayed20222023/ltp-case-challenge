@@ -215,12 +215,12 @@ function caseView(i,scrollTo){
  <div class="sec story"><div class="lab">The case</div>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
  <div class="sec"><div class="lab">Questions</div>${cards}</div>
  ${k===lastQ?`<div class="nav"><button class="next ${i===C.length-1?'gold':''}" id="nx">${i===C.length-1?'Finish →':'Next case →'}</button></div>`:''}
- <p class="note">No going back. The page moves on when time ends.</p>
+ <p class="note">No going back now. You get a review round at the end.</p>
  </section>`;
  const ta=document.getElementById('t'+k);ta.value=st.ans[i][k];
  c.q.slice(0,k).forEach((_,j)=>{document.getElementById('t'+j).value=st.ans[i][j]});
  ta.addEventListener('input',()=>{st.ans[i][k]=ta.value;document.getElementById('q'+k).classList.toggle('ok',answered(ta.value));save();meter()});
- const adv=()=>{clearInterval(tick);st.qEnd=0;if(k<lastQ){st.qi=k+1;save();caseView(i,true)}else{st.step=i+1;st.qi=0;save();go(st.step,true)}};
+ const adv=()=>{clearInterval(tick);st.saved=(st.saved||0)+Math.max(0,Math.ceil((st.qEnd-Date.now())/1000));st.qEnd=0;if(k<lastQ){st.qi=k+1;save();caseView(i,true)}else{st.step=i+1;st.qi=0;save();go(st.step,true)}};
  const dn=document.getElementById('dn');if(dn)dn.onclick=adv;
  const nx=document.getElementById('nx');if(nx)nx.onclick=adv;
  if(scrollTo){const e=document.getElementById('q'+k);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -233,24 +233,68 @@ function caseView(i,scrollTo){
  };
  draw();tick=setInterval(draw,250);
 }
-function finishView(){
+const RT=()=>Math.max(0,Math.ceil((st.rEnd-Date.now())/1000));
+function revTimer(){
+ const tot=st.rTot||60;
+ clearInterval(tick);
+ const draw=()=>{
+  const left=RT(),se=document.getElementById('secs'),tb=document.getElementById('tb'),tm=document.getElementById('tm');
+  if(se)se.textContent=mmss(left);
+  if(tb)tb.style.width=Math.min(100,left/tot*100)+'%';
+  if(tm)tm.classList.toggle('low',left<=15);
+  document.getElementById('msg').textContent=BI('Review time left '+mmss(left),'باقي من المراجعة '+mmss(left));
+  if(left<=0){clearInterval(tick);autoSend()}
+ };
+ draw();tick=setInterval(draw,250);
+}
+const revBox=()=>`<div class="tm" id="tm"><div class="txt"><span>${bi2('Review time','وقت المراجعة')}</span><span class="secs" id="secs"></span></div><div class="bar"><i id="tb"></i></div></div>`;
+function sendNow(b,er,L){
+ if(!navigator.onLine){er.textContent=B('No internet. Stay here and press send when it is back.','مفيش نت. خليك واضغط إرسال لما يرجع.');return}
+ b.disabled=true;b.textContent=B('Sending…','بنبعت…');er.textContent='';
+ api('submitAnswers',payload(),r=>{
+  if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not send.';return}
+  clearInterval(tick);st.sent=true;save();resultView(true);
+ },()=>{b.disabled=false;b.textContent=L;er.textContent=B('Could not send. Check your internet and press send again.','مقدرناش نبعت. اتأكد من النت وجرّب تاني.')});
+}
+function autoSend(){
+ const b=document.getElementById('sb');
+ if(b){document.getElementById('er').textContent=BI('Time is up. Sending your answers…','الوقت خلص. بنبعت إجاباتك…');sendNow(b,document.getElementById('er'),B('Send my answers ★','ابعت إجاباتي'));return}
+ finishView(true);
+}
+function finishView(auto){
+ if(!st.rEnd){st.rTot=Math.max(60,st.saved||0);st.rEnd=Date.now()+st.rTot*1000;save()}
  const per=C.map((c,i)=>c.q.reduce((x,_,k)=>x+(answered(st.ans[i][k])?1:0),0));
  const L=B('Send my answers ★','ابعت إجاباتي');
- app.innerHTML=`<section class="finish"><div class="fr big">${bi('Ready to <span class="fi">send?</span>','جاهز تبعت؟')}</div>
- <p style="color:var(--text)">${esc(st.name)} · ID ${esc(st.sid)}.${bi('Questions answered in each case:','عدد الأسئلة اللي جاوبتها في كل حالة:')}</p>
- <div class="sum">${C.map((c,i)=>`<div><b>${per[i]}/${c.q.length}</b>Case ${i+1}</div>`).join('')}</div>
- <p style="color:var(--text)">${bi('You can send once only.','تبعت مرة واحدة بس.')}</p>
+ const full=(st.saved||0)>=60;
+ app.innerHTML=`<section class="finish"><div class="fr big">${bi2('Review <span class="fi">time</span>','وقت المراجعة')}</div>
+ <p style="color:var(--text)">${full?bi2('You finished with time to spare, so you get <b>'+mmss(st.rTot)+'</b> to review your answers.','خلصت قبل الوقت، فمعاك <b>'+mmss(st.rTot)+'</b> تراجع إجاباتك.'):bi2('Time ran out, so you get <b>1 minute</b> to review your answers.','الوقت خلص، فمعاك <b>دقيقة واحدة</b> تراجع إجاباتك.')}</p>
+ ${revBox()}
+ <p style="color:var(--text);margin-top:16px">${esc(st.name)} · ID ${esc(st.sid)}. ${bi2('Pick a case to review it:','اختار حالة عشان تراجعها:')}</p>
+ <div class="sum">${C.map((c,i)=>`<button class="rc" data-i="${i}" style="all:unset;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:24px;color:var(--pink)">${per[i]}/${c.q.length}</b>Case ${i+1}</button>`).join('')}</div>
+ <p style="color:var(--text)">${bi2('Send when you are done. You can send once only, and when time ends your answers are sent automatically.','ابعت لما تخلص. بتبعت مرة واحدة بس، ولما الوقت يخلص إجاباتك بتتبعت لوحدها.')}</p>
  <div class="err" id="er"></div>
  <div class="nav" style="padding:12px 0 0"><button class="next gold" id="sb">${L}</button></div></section>`;
  const b=document.getElementById('sb'),er=document.getElementById('er');
- b.onclick=()=>{
-  if(!navigator.onLine){er.textContent=B('No internet. Stay here and press send when it is back.','مفيش نت. خليك واضغط إرسال لما يرجع.');return}
-  b.disabled=true;b.textContent=B('Sending…','بنبعت…');er.textContent='';
-  api('submitAnswers',payload(),r=>{
-   if(!r||!r.ok){b.disabled=false;b.textContent=L;er.textContent=(r&&r.msg)||'Could not send.';return}
-   st.sent=true;save();resultView(true);
-  },()=>{b.disabled=false;b.textContent=L;er.textContent=B('Could not send. Check your internet and press send again.','مقدرناش نبعت. اتأكد من النت وجرّب تاني.')});
- };
+ b.onclick=()=>sendNow(b,er,L);
+ document.querySelectorAll('.rc').forEach(e=>e.onclick=()=>reviewCase(+e.dataset.i));
+ meter();revTimer();
+ window.scrollTo({top:0});
+}
+function reviewCase(i){
+ const c=C[i],tot=c.pts.reduce((a,b)=>a+b,0);
+ const paras=c.story.split(/(?<=\.)\s+(?=(?:On examination|The child has|There is no|A (?:periapical|panoramic|dental) radiograph|The tooth does|A biopsy|A bone|The tissue))/);
+ const cards=c.q.map((q,j)=>`<div class="q ${answered(st.ans[i][j])?'ok':''}" id="q${j}"><div class="qt"><span class="qn">${j+1}</span><span class="qx">${esc(q)}</span><span class="pt">${c.pts[j]} points</span></div><textarea id="t${j}" dir="auto" placeholder="Your answer and why…" aria-label="Answer ${j+1}"></textarea></div>`).join('');
+ app.innerHTML=`<section aria-label="Review case ${i+1}">
+ ${revBox()}
+ <div class="head"><span class="fr num">0${i+1}</span><div><div class="fr ttl">Case <span class="fi">Scenario</span></div><div class="lvl">${dots(c.level)} Level ${c.level} · ${esc(c.levelName)}</div></div><div class="tot"><b class="fr">${tot}</b><small>points</small></div></div>
+ <div class="figs ${c.img.length>1?'two':''}">${c.img.map(f=>`<div class="fig"><img src="${f.src}" alt="${esc(f.cap)}"><div class="cap">${esc(f.cap)}</div></div>`).join('')}</div>
+ <div class="sec story"><div class="lab">The case</div>${paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+ <div class="sec"><div class="lab">Questions</div>${cards}</div>
+ <div class="nav"><button class="next" id="bk">${bi2('← Back to the cases','← رجوع للحالات')}</button></div></section>`;
+ c.q.forEach((_,j)=>{const t=document.getElementById('t'+j);t.value=st.ans[i][j];t.addEventListener('input',()=>{st.ans[i][j]=t.value;document.getElementById('q'+j).classList.toggle('ok',answered(t.value));save();meter()})});
+ document.getElementById('bk').onclick=()=>finishView();
+ meter();revTimer();
+ window.scrollTo({top:0});
 }
 function resultView(fresh){
  const n=nAns();
