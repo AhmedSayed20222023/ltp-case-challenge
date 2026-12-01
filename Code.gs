@@ -3,8 +3,8 @@
  *  Add an HTML file named "index" and paste index.html in it. */
 
 const SHEET = 'Answers';
-const QUESTIONS = [3, 4, 4, 4];               // questions per case
-const COL = { started: 1, name: 2, sid: 3, device: 4, status: 5, finished: 6, points: 7, away: 8, first: 9, email: 24 };
+const QUESTIONS = [3, 3, 3, 3];               // questions per case
+const COL = { started: 1, name: 2, sid: 3, device: 4, status: 5, finished: 6, points: 7, away: 8, first: 9, email: 21 };
 /* ====== SET THE OPENING TIME HERE (Cairo time, +02:00) ====== */
 const OPEN_AT  = new Date('2026-12-01T21:00:00+02:00').getTime();
 const CLOSE_AT = new Date('2026-12-01T22:00:00+02:00').getTime();   // nobody can START after this
@@ -143,7 +143,7 @@ function reportLeft(p) {
 /* ====== RESULTS BY EMAIL ======
    After marking, the scores go into the "Grades" tab (one row per student) and this menu sends each student
    his own answers, the score of every question, what was missing, and the total. Run it from  LTP ▸ Send graded results. */
-const MAXP = [2, 2, 2,  2, 3, 3, 4,  3, 4, 3, 4,  4, 5, 5, 4];     // points per question, Case 1 to Case 4
+const MAXP = [1, 2, 3,  2, 4, 6,  3, 5, 6,  4, 6, 8];     // points per question, Case 1 to Case 4
 const G = { sid: 1, name: 2, email: 3, total: 4, sent: 5, score: 6 };  // Grades columns; scores in 6-20, notes in 21-35
 const NQ_ = MAXP.length;
 
@@ -169,7 +169,7 @@ function gradesSheet_() {
 function esc_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
 
 function mailBody_(name, answers, scores, notes, total) {
-  const cases = [3, 4, 4, 4]; let k = 0, rows = '';
+  const cases = [3, 3, 3, 3]; let k = 0, rows = '';
   cases.forEach((n, c) => {
     rows += '<tr><td colspan="4" style="background:#1B1440;color:#fff;padding:8px 10px;font-weight:700">Case ' + (c + 1) + '</td></tr>';
     for (let q = 1; q <= n; q++, k++) {
