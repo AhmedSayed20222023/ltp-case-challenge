@@ -3,8 +3,8 @@
  *  Add an HTML file named "index" and paste index.html in it. */
 
 const SHEET = 'Answers';
-const QUESTIONS = [3, 3, 3, 3];               // questions per case
-const COL = { started: 1, name: 2, sid: 3, device: 4, status: 5, finished: 6, points: 7, away: 8, first: 9, email: 21 };
+const QUESTIONS = [4, 4, 4, 4];               // questions per case
+const COL = { started: 1, name: 2, sid: 3, device: 4, status: 5, finished: 6, points: 7, away: 8, first: 9, email: 25 };
 /* ====== SET THE OPENING TIME HERE (Cairo time, +02:00) ====== */
 const OPEN_AT  = new Date('2026-12-01T21:00:00+02:00').getTime();
 const CLOSE_AT = new Date('2026-12-01T22:00:00+02:00').getTime();   // nobody can START after this
@@ -143,8 +143,8 @@ function reportLeft(p) {
 /* ====== RESULTS BY EMAIL ======
    After marking, the scores go into the "Grades" tab (one row per student) and this menu sends each student
    his own answers, the score of every question, what was missing, and the total. Run it from  LTP ▸ Send graded results. */
-const MAXP = [1, 2, 3,  2, 4, 6,  3, 5, 6,  4, 6, 8];     // points per question, Case 1 to Case 4
-const G = { sid: 1, name: 2, email: 3, total: 4, sent: 5, score: 6 };  // Grades columns; scores in 6-20, notes in 21-35
+const MAXP = [1, 1, 2, 3,  2, 2, 4, 6,  3, 3, 5, 6,  4, 4, 6, 8];     // points per question, Case 1 to Case 4
+const G = { sid: 1, name: 2, email: 3, total: 4, sent: 5, score: 6 };  // Grades columns; scores in 6-21, notes in 22-37
 const NQ_ = MAXP.length;
 
 function onOpen() {
@@ -156,7 +156,7 @@ function gradesSheet_() {
   let sh = ss.getSheetByName('Grades');
   if (!sh) {
     sh = ss.insertSheet('Grades');
-    const head = ['Student ID', 'Name', 'Email', 'Total /50', 'Email sent'];
+    const head = ['Student ID', 'Name', 'Email', 'Total /60', 'Email sent'];
     for (let i = 1; i <= NQ_; i++) head.push('Score Q' + i);
     for (let i = 1; i <= NQ_; i++) head.push('Missing Q' + i);
     sh.appendRow(head);
@@ -169,7 +169,7 @@ function gradesSheet_() {
 function esc_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
 
 function mailBody_(name, answers, scores, notes, total) {
-  const cases = [3, 3, 3, 3]; let k = 0, rows = '';
+  const cases = [4, 4, 4, 4]; let k = 0, rows = '';
   cases.forEach((n, c) => {
     rows += '<tr><td colspan="4" style="background:#1B1440;color:#fff;padding:8px 10px;font-weight:700">Case ' + (c + 1) + '</td></tr>';
     for (let q = 1; q <= n; q++, k++) {
@@ -185,7 +185,7 @@ function mailBody_(name, answers, scores, notes, total) {
     + '<h2 style="margin:0 0 4px">Let\'s Think <span style="color:#E94F7B">Pathology</span></h2>'
     + '<p style="margin:0 0 14px;color:#6b6690">LTP Case Challenge · Set A · your results</p>'
     + '<p>Hello ' + esc_(name) + ',</p>'
-    + '<p>Your total score is <b style="font-size:20px">' + total + ' / 50</b>. Below are your answers, the mark for each question, and what was missing where you did not get the full mark.</p>'
+    + '<p>Your total score is <b style="font-size:20px">' + total + ' / 60</b>. Below are your answers, the mark for each question, and what was missing where you did not get the full mark.</p>'
     + '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="background:#F1EDF7"><th align="left" style="padding:8px 10px">#</th><th align="left" style="padding:8px 10px">Your answer</th><th align="left" style="padding:8px 10px">Score</th><th align="left" style="padding:8px 10px">What was missing</th></tr>' + rows + '</table>'
     + '<p style="margin-top:18px;color:#6b6690;font-size:13px">Dr. Ahmed Sayed · Let\'s Think Pathology · WhatsApp 01559070818 · letsthinkpathology@gmail.com</p></div>';
 }
@@ -205,7 +205,7 @@ function sendResults() {
     if (MailApp.getRemainingDailyQuota() < 1) break;
     const total = scores.reduce((a, b) => a + Number(b), 0);
     try {
-      MailApp.sendEmail({ to: email, subject: 'Your LTP Case Challenge results · ' + total + '/50', htmlBody: mailBody_(r[G.name - 1], answers[key_(r[G.sid - 1])] || [], scores, notes, total), name: "Let's Think Pathology" });
+      MailApp.sendEmail({ to: email, subject: 'Your LTP Case Challenge results · ' + total + '/60', htmlBody: mailBody_(r[G.name - 1], answers[key_(r[G.sid - 1])] || [], scores, notes, total), name: "Let's Think Pathology" });
       gs.getRange(row, G.total).setValue(total);
       gs.getRange(row, G.sent).setValue(new Date());
       sent++;
